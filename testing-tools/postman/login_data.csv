@@ -1,0 +1,10 @@
+email,password,expected_status,note
+student1@example.com,123456,200,Đăng nhập đúng
+student1@example.com,sai_mat_khau,401,Sai mật khẩu
+,123456,400,Thiếu email
+student1@example.com,,400,Thiếu mật khẩu
+khongtontai@gmail.com,123456,401,Email không tồn tại
+abc@,123456,400,Email sai định dạng
+admin@coursedemy.com,admin123,200,Admin đăng nhập
+instructor1@example.com,123456,200,Giảng viên đăng nhập
+student1@example.com,123456,200,Đăng nhập lại đúng (reset bộ đếm)
