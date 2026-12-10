@@ -22,7 +22,7 @@ Dự án bao gồm cả phần **Backend** (REST API) và **Frontend** (giao di�
 ## 📂 Cấu Trúc Dự Án
 
 ```text
-KTPM/
+course-demy/
 ├── coursedemy/
 │   ├── backend/             # Mã nguồn Backend (Node.js & SQLite)
 │   │   ├── src/
@@ -41,8 +41,13 @@ KTPM/
 │       ├── index.html       # Trang chủ danh sách khóa học
 │       └── [các trang].html # Đăng nhập, giỏ hàng, dashboard...
 │
-├── KeHoach_CourseDemy.md    # Kế hoạch chi tiết và thiết kế DB, API
-├── HUONGDAN_CHAY_VA_TEST.md # Hướng dẫn chạy dự án & Testcase Postman chi tiết
+├── testing-tools/
+│   ├── postman/             # Bộ test API (Postman + Newman), dữ liệu CSV
+│   └── playwright/          # Bộ test giao diện, chia thư mục theo chức năng
+│
+├── HUONGDAN_CONG_CU_KIEM_THU.md           # Hướng dẫn cài và chạy từng công cụ kiểm thử
+├── TestCase_Nhom_2_processing (1).csv     # Bộ test case thủ công
+├── postman-test.md                        # Tài liệu API chi tiết cho Postman
 └── README.md                # Tài liệu giới thiệu tổng quan (File này)
 ```
 
@@ -79,10 +84,9 @@ npm install
 ```
 
 ### 2. Cấu hình biến môi trường
-File `.env` mặc định đã được tạo sẵn trong thư mục `backend/` với nội dung:
-```env
-PORT=3000
-JWT_SECRET=coursedemy_secret_key
+Tạo file `.env` từ file mẫu (vẫn ở thư mục `backend/`). **Thiếu file này thì đăng nhập sẽ bị lỗi 500.**
+```bash
+cp .env.example .env
 ```
 
 ### 3. Seed dữ liệu mẫu (Khuyên dùng khi chạy lần đầu)
@@ -109,14 +113,38 @@ Vì phần frontend được tích hợp chung và phục vụ tĩnh từ backen
 
 ---
 
-## 🧪 Kiểm Thử API với Postman
+## 🧪 Kiểm Thử
 
-Để bắt đầu viết testcase hoặc chạy thử API bằng Postman:
-1. Đọc hướng dẫn thiết lập Environment và danh sách 50+ API mẫu tại file [HUONGDAN_CHAY_VA_TEST.md].
-2. Tạo các biến môi trường trên Postman gồm `base_url` (`http://localhost:3000/api`), `token_student`, `token_instructor`, `token_admin` để lưu JWT sau khi đăng nhập thành công.
+Nhóm viết test case thủ công trước, sau đó tự động hóa bằng các công cụ sau:
+
+| Công cụ | Kiểm thử | Vị trí |
+|---|---|---|
+| **Postman + Newman** | API, bảo mật, data-driven (62 request) | `testing-tools/postman/` |
+| **Playwright** | Giao diện, luồng người dùng (74 test) | `testing-tools/playwright/` |
+| **OWASP ZAP** | Quét lỗ hổng bảo mật | Xem hướng dẫn |
+
+### Chạy nhanh
+
+**Test API** (cần bật server trước):
+```bash
+npm install -g newman newman-reporter-htmlextra
+cd testing-tools
+newman run postman/CourseDemy.postman_collection.json -e postman/CourseDemy.postman_environment.json -r "cli,htmlextra" --reporter-htmlextra-export reports/api-report.html
+```
+
+**Test giao diện** (tự bật server nếu chưa bật):
+```bash
+cd testing-tools/playwright
+npm install
+npx playwright install chromium
+npx playwright test
+```
+
+> Cả hai lệnh đều bắt đầu từ thư mục gốc của dự án. Kết quả bình thường: Newman có **2 fail**, Playwright có **4 fail**. Đó là các lỗi thật của website, danh sách ở [mục 7 của hướng dẫn](HUONGDAN_CONG_CU_KIEM_THU.md#7-các-lỗi-đã-tìm-được).
 
 ---
 
 ## 📖 Tài Liệu Chi Tiết
-* Để xem chi tiết cấu trúc database, danh sách tham số truyền vào của từng API: Đọc [KeHoach_CourseDemy.md].
-* Để xem hướng dẫn từng bước chạy testcase trên Postman: Đọc [HUONGDAN_CHAY_VA_TEST.md].
+* Cài đặt, cách chạy từng công cụ và danh sách lỗi tìm được: [HUONGDAN_CONG_CU_KIEM_THU.md](HUONGDAN_CONG_CU_KIEM_THU.md)
+* Danh sách API và cách test từng API trên Postman: [postman-test.md](postman-test.md)
+* Bộ test case thủ công: [TestCase_Nhom_2_processing (1).csv](<TestCase_Nhom_2_processing (1).csv>)
