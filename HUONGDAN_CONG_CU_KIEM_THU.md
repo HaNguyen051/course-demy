@@ -2,6 +2,8 @@
 
 Tài liệu này giải thích nhóm dùng công cụ gì, cài thế nào và chạy ra sao. Người chưa từng dùng các công cụ này vẫn làm theo được.
 
+Bản dễ xem để trình bày: mở file `GIOI_THIEU_CONG_CU.html` bằng trình duyệt.
+
 **Mục lục**
 
 1. [Tổng quan](#1-tổng-quan)
@@ -9,9 +11,8 @@ Tài liệu này giải thích nhóm dùng công cụ gì, cài thế nào và c
 3. [Postman](#3-postman---kiểm-thử-api)
 4. [Newman](#4-newman---chạy-test-postman-tự-động)
 5. [Playwright](#5-playwright---kiểm-thử-giao-diện)
-6. [OWASP ZAP](#6-owasp-zap---quét-lỗ-hổng-bảo-mật)
-7. [Các lỗi đã tìm được](#7-các-lỗi-đã-tìm-được)
-8. [Lỗi thường gặp khi chạy](#8-lỗi-thường-gặp-khi-chạy)
+6. [Các lỗi đã tìm được](#6-các-lỗi-đã-tìm-được)
+7. [Lỗi thường gặp khi chạy](#7-lỗi-thường-gặp-khi-chạy)
 
 ---
 
@@ -22,7 +23,6 @@ Tài liệu này giải thích nhóm dùng công cụ gì, cài thế nào và c
 | **Postman** | Gửi yêu cầu thẳng đến server và kiểm tra kết quả trả về | Đưa phiếu gọi món thẳng cho bếp |
 | **Newman** | Chạy toàn bộ test Postman bằng một lệnh, xuất báo cáo HTML | Robot đưa cả tập phiếu một lượt rồi ghi báo cáo |
 | **Playwright** | Tự mở trình duyệt, gõ chữ, bấm nút như người dùng thật | Robot đóng vai khách vào quán |
-| **OWASP ZAP** | Tự dò lỗ hổng bảo mật trên cả website | Bảo vệ đi kiểm tra cửa nào quên khóa |
 
 **Các loại kiểm thử trong dự án**
 
@@ -33,7 +33,6 @@ Tài liệu này giải thích nhóm dùng công cụ gì, cài thế nào và c
 | Kiểm thử theo dữ liệu (data-driven) | Postman + CSV | `testing-tools/postman/login_data.csv` |
 | Kiểm thử giao diện (UI/E2E) | Playwright | `testing-tools/playwright/` |
 | Kiểm thử bảo mật | Postman, Playwright | folder `6. Security` và `tests/06-bao-mat/` |
-| Quét lỗ hổng tự động | OWASP ZAP | quét trực tiếp, xem [mục 6](#6-owasp-zap---quét-lỗ-hổng-bảo-mật) |
 
 Tất cả là **kiểm thử hộp đen**: chỉ dựa vào đầu vào và kết quả của website.
 
@@ -68,9 +67,8 @@ npm run seed
 | Postman | Tải tại [postman.com/downloads](https://www.postman.com/downloads/) |
 | Newman | `npm install -g newman newman-reporter-htmlextra` |
 | Playwright | Vào thư mục `testing-tools/playwright`, chạy `npm install` rồi `npx playwright install chromium` |
-| OWASP ZAP | Tải tại [zaproxy.org/download](https://www.zaproxy.org/download/) (cần Java 17 trở lên) |
 
-**Bật website** (trước khi dùng Postman, Newman hoặc ZAP):
+**Bật website** (trước khi dùng Postman hoặc Newman):
 
 ```bash
 cd coursedemy/backend
@@ -240,38 +238,7 @@ Tên test ghi đúng mã trong file test case của nhóm. Các hàm dùng chung
 
 ---
 
-## 6. OWASP ZAP - quét lỗ hổng bảo mật
-
-**Là gì:** công cụ tự duyệt website và thử tấn công để tìm lỗ hổng phổ biến.
-
-> ⚠️ **Chỉ quét localhost của nhóm.** Quét website của người khác là vi phạm pháp luật.
-
-### Cách chạy
-
-1. Bật website. ZAP gửi nhiều dữ liệu thử vào web, nên quét xong hãy chạy lại `npm run seed`.
-2. Mở ZAP → chọn **No, I do not want to persist this session** → **Start**.
-3. Chọn **Automated Scan**, nhập `http://localhost:3000`.
-4. Tick **Use traditional spider** và **Use ajax spider** → **Attack**. Đợi khoảng 5–15 phút.
-5. Xem tab **Alerts**: 🔴 High, 🟠 Medium, 🟡 Low, 🔵 Informational.
-6. Xuất báo cáo: **Report → Generate Report**.
-
-### Cảnh báo dự kiến gặp
-
-Nhóm đã xem header của server và thấy các điểm này. **Mức độ chính xác lấy theo báo cáo ZAP.**
-
-| Cảnh báo | Ý nghĩa |
-|---|---|
-| Content Security Policy Header Not Set | Không giới hạn script được chạy, dễ bị XSS |
-| Missing Anti-clickjacking Header | Trang có thể bị nhúng vào trang giả mạo |
-| X-Content-Type-Options Header Missing | Trình duyệt có thể hiểu nhầm loại file |
-| Cross-Domain Misconfiguration | CORS cho phép mọi website gọi API |
-| Server Leaks Information via "X-Powered-By" | Lộ công nghệ đang dùng (Express) |
-
-Cách khắc phục: dùng thư viện `helmet` và giới hạn CORS theo tên miền. ZAP có thể **báo nhầm**, cần người kiểm tra lại.
-
----
-
-## 7. Các lỗi đã tìm được
+## 6. Các lỗi đã tìm được
 
 | # | Lỗi | Mức | Test phát hiện |
 |---|---|---|---|
@@ -291,7 +258,7 @@ Cách khắc phục: dùng thư viện `helmet` và giới hạn CORS theo tên 
 
 ---
 
-## 8. Lỗi thường gặp khi chạy
+## 7. Lỗi thường gặp khi chạy
 
 | Lỗi | Cách sửa |
 |---|---|

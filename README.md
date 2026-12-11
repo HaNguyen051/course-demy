@@ -45,6 +45,7 @@ course-demy/
 │   ├── postman/             # Bộ test API (Postman + Newman), dữ liệu CSV
 │   └── playwright/          # Bộ test giao diện, chia thư mục theo chức năng
 │
+├── GIOI_THIEU_CONG_CU.html                # Trang giới thiệu công cụ, mở bằng trình duyệt
 ├── HUONGDAN_CONG_CU_KIEM_THU.md           # Hướng dẫn cài và chạy từng công cụ kiểm thử
 ├── TestCase_Nhom_2_processing (1).csv     # Bộ test case thủ công
 ├── postman-test.md                        # Tài liệu API chi tiết cho Postman
@@ -121,7 +122,6 @@ Nhóm viết test case thủ công trước, sau đó tự động hóa bằng c
 |---|---|---|
 | **Postman + Newman** | API, bảo mật, data-driven (62 request) | `testing-tools/postman/` |
 | **Playwright** | Giao diện, luồng người dùng (74 test) | `testing-tools/playwright/` |
-| **OWASP ZAP** | Quét lỗ hổng bảo mật | Xem hướng dẫn |
 
 ### Chạy nhanh
 
@@ -140,11 +140,12 @@ npx playwright install chromium
 npx playwright test
 ```
 
-> Cả hai lệnh đều bắt đầu từ thư mục gốc của dự án. Kết quả bình thường: Newman có **2 fail**, Playwright có **4 fail**. Đó là các lỗi thật của website, danh sách ở [mục 7 của hướng dẫn](HUONGDAN_CONG_CU_KIEM_THU.md#7-các-lỗi-đã-tìm-được).
+> Cả hai lệnh đều bắt đầu từ thư mục gốc của dự án. Kết quả bình thường: Newman có **2 fail**, Playwright có **4 fail**. Đó là các lỗi thật của website, danh sách ở [mục 6 của hướng dẫn](HUONGDAN_CONG_CU_KIEM_THU.md#6-các-lỗi-đã-tìm-được).
 
 ---
 
 ## 📖 Tài Liệu Chi Tiết
+* Trang giới thiệu công cụ để trình bày (tải về rồi mở bằng trình duyệt): [GIOI_THIEU_CONG_CU.html](GIOI_THIEU_CONG_CU.html)
 * Cài đặt, cách chạy từng công cụ và danh sách lỗi tìm được: [HUONGDAN_CONG_CU_KIEM_THU.md](HUONGDAN_CONG_CU_KIEM_THU.md)
 * Danh sách API và cách test từng API trên Postman: [postman-test.md](postman-test.md)
 * Bộ test case thủ công: [TestCase_Nhom_2_processing (1).csv](<TestCase_Nhom_2_processing (1).csv>)

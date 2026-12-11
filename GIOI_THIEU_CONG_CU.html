@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Công cụ kiểm thử CourseDemy</title>
+<style>
+  :root {
+    --nen: #ffffff; --nen2: #f3f6fa; --chu: #16233b; --chu2: #51607a; --vien: #d5dde8;
+    --nhan: #1d56b0; --nhan-nhat: #e6eefa;
+    --dat: #0b7a4b; --loi: #c0322b; --bo-qua: #8592a6; --ma: #14203a;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+  body { margin: 0; background: var(--nen); color: var(--chu); font: 19px/1.6 "Segoe UI", Roboto, Arial, sans-serif; }
+  a { color: var(--nhan); }
+  :focus-visible { outline: 3px solid var(--nhan); outline-offset: 2px; }
+
+  .khung { display: grid; grid-template-columns: 230px minmax(0, 1fr); max-width: 1280px; margin: 0 auto; }
+  nav { position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 40px 20px; border-right: 1px solid var(--vien); font-size: 17px; }
+  nav b { display: block; margin: 0 12px 14px; }
+  nav a { display: block; padding: 7px 12px; border-radius: 6px; color: var(--chu2); text-decoration: none; }
+  nav a:hover { background: var(--nen2); color: var(--chu); }
+  nav a.dang-xem { background: var(--nhan-nhat); color: var(--nhan); font-weight: 600; }
+  main { padding: 0 56px 100px; min-width: 0; }
+  section { padding: 64px 0; border-bottom: 1px solid var(--vien); }
+  section:last-child { border: 0; }
+
+  h1 { font-size: clamp(34px, 4.6vw, 54px); line-height: 1.15; margin: 0 0 18px; letter-spacing: -.02em; text-wrap: balance; }
+  h2 { font-size: clamp(29px, 3.2vw, 38px); line-height: 1.2; margin: 0 0 10px; letter-spacing: -.01em; text-wrap: balance; }
+  h3 { font-size: 23px; margin: 36px 0 10px; }
+  p, ul, ol { max-width: 68ch; margin: 0 0 16px; }
+  li { margin-bottom: 8px; }
+  .dan { font-size: 22px; color: var(--chu2); }
+
+  /* Sơ đồ: công cụ nào kiểm tra đoạn nào của web */
+  .so-do { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 44px; margin: 36px 0 8px; }
+  .lop { position: relative; border: 2px solid var(--chu); border-radius: 8px; padding: 18px 14px; text-align: center; font-weight: 600; font-size: 21px; }
+  .lop small { display: block; font-weight: 400; font-size: 16px; color: var(--chu2); }
+  .lop:not(:nth-child(3))::after { content: "→"; position: absolute; right: -35px; top: 50%; transform: translateY(-50%); font-size: 26px; }
+  .pham-vi { border-radius: 8px; padding: 12px 18px; background: var(--nhan-nhat); color: var(--nhan); font-weight: 600; }
+  .pham-vi small { display: block; font-weight: 400; font-size: 17px; color: var(--chu); }
+  .pw { grid-column: 1 / 4; }
+  .pm { grid-column: 2 / 4; }
+
+  .noi { border-radius: 8px; background: var(--nen2); padding: 18px 24px; margin: 28px 0; max-width: 74ch; }
+  .noi b { display: block; font-size: 16px; color: var(--chu2); font-weight: 600; }
+
+  .cuon { overflow-x: auto; margin: 16px 0 24px; }
+  table { border-collapse: collapse; width: 100%; font-size: 18px; }
+  th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--vien); vertical-align: top; }
+  th { font-size: 16px; color: var(--chu2); border-bottom: 2px solid var(--chu); white-space: nowrap; }
+  td.so, th.so { text-align: right; font-variant-numeric: tabular-nums; }
+  code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .92em; background: var(--nen2); padding: 1px 6px; border-radius: 4px; }
+  td code { overflow-wrap: anywhere; }
+
+  .lenh { position: relative; margin: 12px 0 22px; }
+  .lenh pre { margin: 0; padding: 18px 20px; padding-right: 112px; border-radius: 8px; background: var(--ma); color: #eef3fb; overflow-x: auto; font: 17px/1.6 Consolas, "Cascadia Mono", monospace; }
+  .lenh code { background: none; padding: 0; font-size: 1em; }
+  .lenh i { color: #9fb4d4; font-style: normal; }
+  .lenh button { position: absolute; top: 12px; right: 12px; font: 600 15px "Segoe UI", sans-serif; padding: 5px 12px; border: 1px solid #5d7196; border-radius: 6px; background: #24355a; color: #fff; cursor: pointer; }
+  .lenh button:hover { background: #34497a; }
+
+  /* Biểu đồ kết quả */
+  .kq { margin: 28px 0; }
+  .kq-ten { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 6px; }
+  .kq-ten b { font-size: 21px; }
+  .kq-ten span { color: var(--chu2); }
+  .thanh { display: flex; gap: 2px; height: 26px; }
+  .thanh i { display: block; min-width: 6px; }
+  .thanh i:last-child { border-radius: 0 4px 4px 0; }
+  .m-dat { background: var(--dat); } .m-loi { background: var(--loi); } .m-bo { background: var(--bo-qua); }
+  .chu-thich { display: flex; flex-wrap: wrap; gap: 6px 26px; margin-top: 8px; font-size: 18px; }
+  .chu-thich span::before { content: ""; display: inline-block; width: 13px; height: 13px; border-radius: 3px; margin-right: 8px; background: var(--mau); }
+
+  .bug { padding: 22px 0; border-top: 1px solid var(--vien); }
+  .bug h3 { margin: 0 0 8px; }
+  .muc { font-size: 16px; font-weight: 600; padding: 2px 10px; border-radius: 5px; margin-left: 8px; white-space: nowrap; background: var(--nen2); color: var(--chu2); }
+  .muc.cao { background: #fbe7e5; color: var(--loi); }
+  .bug dl { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 4px 14px; margin: 0; max-width: 80ch; }
+  .bug dt { color: var(--chu2); } .bug dd { margin: 0; }
+
+  @media (max-width: 900px) {
+    .khung { display: block; }
+    nav { position: static; height: auto; border: 0; border-bottom: 1px solid var(--vien); display: flex; flex-wrap: wrap; gap: 4px; padding: 14px 16px; }
+    nav b { width: 100%; margin: 0 0 4px 12px; }
+    main { padding: 0 20px 60px; }
+    section { padding: 44px 0; }
+    .so-do { gap: 12px 20px; }
+    .lop { font-size: 16px; padding: 12px 4px; } .lop small { font-size: 13px; }
+    .lop:not(:nth-child(3))::after { right: -19px; font-size: 16px; }
+    .bug dl { grid-template-columns: 1fr; } .bug dt { margin-top: 6px; }
+    .lenh pre { padding-top: 54px; padding-right: 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  @media print {
+    nav, .lenh button { display: none; }
+    .khung { display: block; } main { padding: 0; } body { font-size: 13px; }
+    section { padding: 20px 0; } .lenh pre { white-space: pre-wrap; font-size: 11px; }
+    .bug, .lenh, .kq, tr { break-inside: avoid; }
+    * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="khung">
+<nav aria-label="Mục lục">
+  <b>Kiểm thử CourseDemy</b>
+  <a href="#tong-quan">Tổng quan</a>
+  <a href="#postman">Postman</a>
+  <a href="#newman">Newman</a>
+  <a href="#playwright">Playwright</a>
+  <a href="#ket-qua">Kết quả</a>
+  <a href="#bug">4 bug tìm được</a>
+  <a href="#phan-cong">Phân công</a>
+  <a href="#cai-dat">Cài đặt</a>
+  <a href="#loi">Lỗi thường gặp</a>
+</nav>
+
+<main>
+<section id="tong-quan">
+  <h1>Ba công cụ kiểm thử website CourseDemy</h1>
+  <p class="dan">CourseDemy là website bán khóa học online. Nhóm viết test case thủ công trước, rồi dùng công cụ để máy tự chạy lại các test quan trọng.</p>
+
+  <div class="so-do">
+    <div class="lop">Giao diện<small>nơi người dùng bấm</small></div>
+    <div class="lop">Server (API)<small>nơi xử lý yêu cầu</small></div>
+    <div class="lop">Dữ liệu<small>nơi lưu trữ</small></div>
+    <div class="pham-vi pw">Playwright<small>Bấm trên giao diện như người dùng thật, đi qua cả ba phần</small></div>
+    <div class="pham-vi pm">Postman + Newman<small>Bỏ qua giao diện, gửi yêu cầu thẳng đến server</small></div>
+  </div>
+
+  <h3>Hình dung website như một quán ăn</h3>
+  <div class="cuon"><table>
+    <tr><th>Công cụ</th><th>Trong quán ăn</th><th>Trong CourseDemy</th></tr>
+    <tr><td><b>Postman</b></td><td>Đưa phiếu gọi món thẳng cho bếp, xem món ra có đúng không</td><td>Gửi email và mật khẩu đến server, xem có đăng nhập được không</td></tr>
+    <tr><td><b>Newman</b></td><td>Robot đưa cả tập phiếu một lượt rồi ghi báo cáo</td><td>Chạy 62 yêu cầu trong vài giây</td></tr>
+    <tr><td><b>Playwright</b></td><td>Robot đóng vai khách: vào quán, gọi món, trả tiền</td><td>Tự mở trình duyệt, gõ chữ, bấm nút</td></tr>
+  </table></div>
+
+  <h3>Vì sao cần cả hai cách?</h3>
+  <ul>
+    <li>Server chạy đúng nhưng <b>nút bấm bị hỏng</b>: chỉ Playwright phát hiện được.</li>
+    <li>Giao diện ẩn nút nhưng <b>server quên chặn</b>: gửi thẳng bằng Postman mới phát hiện được.</li>
+  </ul>
+</section>
+
+<section id="postman">
+  <h2>Postman: kiểm thử API</h2>
+  <p class="dan">Gửi yêu cầu thẳng đến server mà không cần giao diện, rồi tự kiểm tra kết quả trả về.</p>
+
+  <h3>Một test trông như thế nào?</h3>
+  <p>Sau khi gửi yêu cầu đăng nhập, Postman chạy đoạn này để kiểm tra:</p>
+  <div class="lenh"><pre><code><i>// Server phải trả về mã 200 (thành công)</i>
+pm.test("Status 200", () =&gt; pm.response.to.have.status(200));
+
+<i>// Lưu token để các yêu cầu sau dùng, khỏi đăng nhập lại</i>
+pm.environment.set("token_student", pm.response.json().data.token);</code></pre></div>
+
+  <h3>Cách chạy</h3>
+  <ol>
+    <li>Bật website (xem <a href="#cai-dat">Cài đặt</a>).</li>
+    <li>Mở Postman, bấm <b>Import</b>, chọn 2 file <code>.json</code> trong <code>testing-tools/postman/</code>.</li>
+    <li>Ở góc phải trên, chọn environment <b>CourseDemy Local</b>.</li>
+    <li>Bấm vào <b>CourseDemy API</b>, chọn <b>Run</b>, rồi <b>Run CourseDemy API</b>.</li>
+  </ol>
+
+  <h3>Đọc mã kết quả</h3>
+  <div class="cuon"><table>
+    <tr><th>Mã</th><th>Nghĩa là</th><th>Ví dụ</th></tr>
+    <tr><td>200, 201</td><td>Thành công</td><td>Đăng nhập đúng, đăng ký xong</td></tr>
+    <tr><td>400</td><td>Dữ liệu gửi lên sai</td><td>Mật khẩu dưới 6 ký tự</td></tr>
+    <tr><td>401</td><td>Chưa đăng nhập</td><td>Xem giỏ hàng khi chưa đăng nhập</td></tr>
+    <tr><td>403</td><td>Không có quyền</td><td>Học viên vào phần của admin</td></tr>
+    <tr><td>404</td><td>Không tìm thấy</td><td>Khóa học không tồn tại</td></tr>
+    <tr><td>409</td><td>Bị trùng</td><td>Đăng ký email đã có</td></tr>
+    <tr><td>423</td><td>Tài khoản đang bị khóa</td><td>Sai mật khẩu 5 lần</td></tr>
+  </table></div>
+
+  <div class="noi"><b>Nói khi trình bày</b>“Postman giúp em kiểm tra server trả về đúng hay sai mà không phụ thuộc vào giao diện.”</div>
+</section>
+
+<section id="newman">
+  <h2>Newman: chạy test Postman tự động</h2>
+  <p class="dan">Vẫn là bộ test Postman ở trên, nhưng chạy bằng một lệnh, không cần mở Postman, và xuất được báo cáo HTML.</p>
+
+  <div class="cuon"><table>
+    <tr><th></th><th>Postman</th><th>Newman</th></tr>
+    <tr><td>Dùng để</td><td>Viết và chạy thử test</td><td>Chạy lại cả bộ, xuất báo cáo</td></tr>
+    <tr><td>Cách dùng</td><td>Bấm trên giao diện</td><td>Gõ lệnh</td></tr>
+  </table></div>
+
+  <h3>Cách chạy</h3>
+  <p>Bật website trước. Mở terminal khác ở thư mục gốc <code>course-demy</code>:</p>
+  <div class="lenh"><pre><code>cd testing-tools
+newman run postman/CourseDemy.postman_collection.json -e postman/CourseDemy.postman_environment.json -r "cli,htmlextra" --reporter-htmlextra-export reports/api-report.html</code></pre></div>
+  <p>Mở báo cáo:</p>
+  <div class="lenh"><pre><code>start reports/api-report.html</code></pre></div>
+
+  <h3>Một test, nhiều bộ dữ liệu</h3>
+  <p>Test đăng nhập chạy với 9 dòng trong file CSV. Muốn thêm trường hợp chỉ cần thêm một dòng, không phải viết test mới.</p>
+  <div class="lenh"><pre><code>newman run postman/CourseDemy.postman_collection.json -e postman/CourseDemy.postman_environment.json --folder "7. Login (data-driven)" -d postman/login_data.csv</code></pre></div>
+
+  <div class="noi"><b>Nói khi trình bày</b>“Postman để viết test, Newman để chạy test tự động và xuất báo cáo.”</div>
+</section>
+
+<section id="playwright">
+  <h2>Playwright: kiểm thử giao diện</h2>
+  <p class="dan">Công cụ miễn phí của Microsoft, dùng code để điều khiển trình duyệt thay con người.</p>
+
+  <h3>Một test có 3 bước</h3>
+  <div class="lenh"><pre><code>test('Đăng nhập đúng', async ({ page }) =&gt; {
+  <i>// 1. Mở trang</i>
+  await page.goto('/login.html');
+
+  <i>// 2. Thao tác</i>
+  await page.fill('#email', 'student1@example.com');
+  await page.fill('#password', '123456');
+  await page.click('#login-btn');
+
+  <i>// 3. Kiểm tra: phải thấy nút "Đăng xuất"</i>
+  await expect(page.getByRole('button', { name: 'Đăng xuất' })).toBeVisible();
+});</code></pre></div>
+  <p>Chỉ cần nhớ 4 lệnh: <code>goto</code> mở trang, <code>fill</code> gõ chữ, <code>click</code> bấm, <code>expect</code> kiểm tra.</p>
+
+  <h3>Cách chạy</h3>
+  <p>Playwright tự bật website nếu chưa bật. Từ thư mục gốc <code>course-demy</code>:</p>
+  <div class="lenh"><pre><code>cd testing-tools/playwright
+npx playwright test tests/01-tai-khoan --headed</code></pre></div>
+  <p><code>--headed</code> để trình duyệt hiện ra màn hình. Bỏ đi thì chạy ngầm, nhanh hơn.</p>
+
+  <div class="cuon"><table>
+    <tr><th>Muốn</th><th>Lệnh</th></tr>
+    <tr><td>Chạy tất cả, chạy ngầm</td><td><code>npx playwright test</code></td></tr>
+    <tr><td>Xem từng bước để giải thích</td><td><code>npx playwright test --ui</code></td></tr>
+    <tr><td>Chạy một test</td><td><code>npx playwright test -g TC001 --headed</code></td></tr>
+    <tr><td>Chạy các test ra bug</td><td><code>npx playwright test -g "BUG" --headed</code></td></tr>
+    <tr><td>Xem báo cáo</td><td><code>npx playwright show-report</code></td></tr>
+  </table></div>
+
+  <div class="noi"><b>Nói khi trình bày</b>“Playwright giống một robot dùng web thay em. Em viết kịch bản: mở trang nào, gõ gì, bấm đâu và phải thấy gì. Đúng thì báo pass, sai thì báo fail.”</div>
+</section>
+
+<section id="ket-qua">
+  <h2>Kết quả: phần lớn đạt, các test fail đều là lỗi của web</h2>
+
+  <div class="kq">
+    <div class="kq-ten"><b>Playwright</b><span>74 test giao diện</span></div>
+    <div class="thanh" role="img" aria-label="69 đạt, 4 fail, 1 bỏ qua"><i class="m-dat" style="flex:69" title="69 đạt"></i><i class="m-loi" style="flex:4" title="4 fail"></i><i class="m-bo" style="flex:1" title="1 bỏ qua"></i></div>
+    <div class="chu-thich"><span style="--mau:var(--dat)">✓ 69 đạt</span><span style="--mau:var(--loi)">✗ 4 fail</span><span style="--mau:var(--bo-qua)">1 bỏ qua (quên mật khẩu, vì sẽ gửi email thật)</span></div>
+  </div>
+
+  <div class="kq">
+    <div class="kq-ten"><b>Postman + Newman</b><span>62 yêu cầu, 180 điều kiện kiểm tra</span></div>
+    <div class="thanh" role="img" aria-label="177 đạt, 2 fail, 1 bỏ qua"><i class="m-dat" style="flex:177" title="177 đạt"></i><i class="m-loi" style="flex:2" title="2 fail"></i><i class="m-bo" style="flex:1" title="1 bỏ qua"></i></div>
+    <div class="chu-thich"><span style="--mau:var(--dat)">✓ 177 đạt</span><span style="--mau:var(--loi)">✗ 2 fail</span><span style="--mau:var(--bo-qua)">1 bỏ qua (test CSV, chạy bằng lệnh riêng)</span></div>
+  </div>
+
+  <p>2 fail của Newman trùng với 2 trong 4 fail của Playwright, nên tổng cộng là <b>4 bug</b>.</p>
+</section>
+
+<section id="bug">
+  <h2>4 bug tìm được</h2>
+  <p>Chạy lại cả 4 bug trên màn hình:</p>
+  <div class="lenh"><pre><code>npx playwright test -g "BUG" --headed</code></pre></div>
+
+  <div class="bug"><h3>1. Khóa tài khoản không có tác dụng <span class="muc cao">Mức cao</span></h3><dl>
+    <dt>Hiện tượng</dt><dd>Sai mật khẩu 5 lần, web báo khóa 15 phút. Nhưng nhập đúng ngay sau đó vẫn vào được.</dd>
+    <dt>Nguyên nhân</dt><dd>Server lưu giờ khóa theo giờ quốc tế (UTC) nhưng đọc lại theo giờ Việt Nam, lệch 7 tiếng nên khóa hết hạn ngay.</dd>
+    <dt>Cách sửa</dt><dd>Lưu và đọc cùng một múi giờ.</dd>
+    <dt>Tìm bằng</dt><dd>Playwright (TC016) và Postman (SEC08d)</dd>
+  </dl></div>
+
+  <div class="bug"><h3>2. Chèn được mã độc vào tên khóa học (XSS) <span class="muc cao">Mức cao</span></h3><dl>
+    <dt>Hiện tượng</dt><dd>Giảng viên đặt tên khóa học chứa mã độc. Admin chỉ mở trang duyệt là mã chạy.</dd>
+    <dt>Nguyên nhân</dt><dd>Tên khóa học không được lọc trước khi hiển thị.</dd>
+    <dt>Cách sửa</dt><dd>Hiển thị dưới dạng chữ thường (<code>textContent</code>) thay vì <code>innerHTML</code>.</dd>
+    <dt>Tìm bằng</dt><dd>Playwright (phần 06-bao-mat) và Postman (SEC10)</dd>
+  </dl></div>
+
+  <div class="bug"><h3>3. Xóa mã giảm giá mà vẫn hiện giá đã giảm <span class="muc">Mức trung bình</span></h3><dl>
+    <dt>Hiện tượng</dt><dd>Màn hình hiện 279.200₫ trong khi đơn hàng sẽ tính giá gốc 349.000₫.</dd>
+    <dt>Nguyên nhân</dt><dd>Khi ô mã trống, code dừng sớm mà không tính lại giá.</dd>
+    <dt>Cách sửa</dt><dd>Tính lại giá trước khi dừng.</dd>
+    <dt>Tìm bằng</dt><dd>Playwright (TC047). Kiểm thử thủ công từng ghi là đạt.</dd>
+  </dl></div>
+
+  <div class="bug"><h3>4. Bị admin khóa nhưng không bị đăng xuất <span class="muc">Mức thấp</span></h3><dl>
+    <dt>Hiện tượng</dt><dd>Người đang dùng web bị khóa vẫn thấy như đang đăng nhập. Server đã chặn dữ liệu nên ít nguy hiểm.</dd>
+    <dt>Nguyên nhân</dt><dd>Giao diện không xử lý khi server báo tài khoản bị khóa.</dd>
+    <dt>Cách sửa</dt><dd>Gặp thông báo này thì tự đăng xuất.</dd>
+    <dt>Tìm bằng</dt><dd>Playwright (TC080b)</dd>
+  </dl></div>
+</section>
+
+<section id="phan-cong">
+  <h2>Phân công giới thiệu</h2>
+  <p class="dan">Mỗi người kể trọn một chức năng: làm gì, test API, test giao diện, kết quả.</p>
+  <div class="cuon"><table>
+    <tr><th>Người</th><th>Phần</th><th>Folder Postman</th><th>Thư mục Playwright</th><th class="so">Số test</th></tr>
+    <tr><td>1</td><td>Tài khoản</td><td>0, 1, 7</td><td><code>01-tai-khoan</code></td><td class="so">19</td></tr>
+    <tr><td>2</td><td>Khóa học</td><td>2</td><td><code>02-khoa-hoc</code></td><td class="so">15</td></tr>
+    <tr><td>3</td><td>Giỏ hàng, thanh toán</td><td>3</td><td><code>03-gio-hang</code></td><td class="so">11</td></tr>
+    <tr><td>4</td><td>Giảng viên</td><td>4</td><td><code>04-giang-vien</code></td><td class="so">5</td></tr>
+    <tr><td>5</td><td>Admin</td><td>5</td><td><code>05-admin</code></td><td class="so">9</td></tr>
+    <tr><td>6</td><td>Bảo mật</td><td>6</td><td><code>06-bao-mat</code></td><td class="so">15</td></tr>
+  </table></div>
+  <p>Mỗi người chạy phần của mình, đổi tên thư mục cho đúng:</p>
+  <div class="lenh"><pre><code>npx playwright test tests/03-gio-hang --headed</code></pre></div>
+</section>
+
+<section id="cai-dat">
+  <h2>Cài đặt cho máy mới</h2>
+  <p>Mỗi máy chỉ làm một lần. Lệnh viết cho Git Bash hoặc PowerShell.</p>
+  <h3>1. Cài Node.js</h3>
+  <p>Tải bản LTS tại <a href="https://nodejs.org">nodejs.org</a>, bấm Next đến hết.</p>
+
+  <h3>2. Chuẩn bị website</h3>
+  <p>Từ thư mục gốc <code>course-demy</code>. Lệnh <code>seed</code> nạp dữ liệu mẫu và <b>xóa hết dữ liệu cũ</b>.</p>
+  <div class="lenh"><pre><code>cd coursedemy/backend
+npm install
+cp .env.example .env
+npm run seed</code></pre></div>
+
+  <h3>3. Cài công cụ</h3>
+  <p><b>Postman:</b> tải tại <a href="https://www.postman.com/downloads/">postman.com/downloads</a>.</p>
+  <p><b>Newman:</b></p>
+  <div class="lenh"><pre><code>npm install -g newman newman-reporter-htmlextra</code></pre></div>
+  <p><b>Playwright</b> (từ thư mục gốc):</p>
+  <div class="lenh"><pre><code>cd testing-tools/playwright
+npm install
+npx playwright install chromium</code></pre></div>
+
+  <h3>Bật website mỗi lần dùng Postman hoặc Newman</h3>
+  <div class="lenh"><pre><code>cd coursedemy/backend
+npm start</code></pre></div>
+  <p>Thấy <code>Server running on port 3000</code> là được. Để nguyên cửa sổ này, mở terminal khác để chạy test.</p>
+</section>
+
+<section id="loi">
+  <h2>Lỗi thường gặp</h2>
+  <div class="cuon"><table>
+    <tr><th>Màn hình báo</th><th>Cách sửa</th></tr>
+    <tr><td><code>ECONNREFUSED</code></td><td>Website chưa bật. Chạy <code>npm start</code> trong <code>coursedemy/backend</code>.</td></tr>
+    <tr><td><code>EADDRINUSE</code></td><td>Website đang chạy sẵn rồi, không cần bật nữa.</td></tr>
+    <tr><td><code>Cannot find path</code></td><td>Đang đứng sai thư mục. Quay về thư mục gốc <code>course-demy</code> rồi <code>cd</code> lại.</td></tr>
+    <tr><td><code>running scripts is disabled</code></td><td>Thêm <code>.cmd</code> vào tên lệnh: <code>npm.cmd</code>, <code>npx.cmd</code>, <code>newman.cmd</code>.</td></tr>
+    <tr><td>Không nhận diện <code>newman</code></td><td>Cài lại Newman rồi mở terminal mới.</td></tr>
+    <tr><td><code>Executable doesn't exist</code></td><td>Chạy <code>npx playwright install chromium</code>.</td></tr>
+    <tr><td>Đăng nhập lỗi 500</td><td>Thiếu file <code>.env</code>, làm lại bước 2 của phần cài đặt.</td></tr>
+    <tr><td>Fail nhiều hơn bình thường</td><td>Chạy <code>npm run seed</code> để làm mới dữ liệu.</td></tr>
+  </table></div>
+</section>
+</main>
+</div>
+
+<script>
+  // Nút "Chép" cho từng khối lệnh
+  document.querySelectorAll('.lenh').forEach((khoi) => {
+    const nut = document.createElement('button');
+    nut.type = 'button';
+    nut.textContent = 'Chép';
+    nut.onclick = async () => {
+      const code = khoi.querySelector('code');
+      let xong = true;
+      try { await navigator.clipboard.writeText(code.textContent); }
+      catch {
+        getSelection().selectAllChildren(code);
+        xong = document.execCommand('copy');
+      }
+      nut.textContent = xong ? 'Đã chép' : 'Nhấn Ctrl+C';
+      setTimeout(() => (nut.textContent = 'Chép'), 1500);
+    };
+    khoi.append(nut);
+  });
+
+  // Tô đậm mục đang xem trong mục lục
+  const muc = [...document.querySelectorAll('section')];
+  function capNhat() {
+    const cuoiTrang = innerHeight + scrollY >= document.body.scrollHeight - 2;
+    const dang = cuoiTrang ? muc.at(-1) : muc.filter((s) => s.getBoundingClientRect().top < innerHeight / 3).at(-1) || muc[0];
+    document.querySelectorAll('nav a').forEach((a) => a.classList.toggle('dang-xem', a.hash === '#' + dang.id));
+  }
+  addEventListener('scroll', capNhat, { passive: true });
+  capNhat();
+</script>
+</body>
+</html>
